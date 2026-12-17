@@ -1,0 +1,12 @@
+# 장바구니 — 큐레이션 허브 (robots.txt)
+# 검색 로봇: 홈·안내 페이지와 데이터 파일 모두 수집 허용
+User-agent: *
+Allow: /
+Disallow: /build/
+Disallow: /README.md
+
+# 네이버 (예티)
+User-agent: Yeti
+Allow: /
+
+Sitemap: https://chlrhkdwns12-boop.github.io/jangbaguni-hub/sitemap.xml

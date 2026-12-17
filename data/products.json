@@ -1,0 +1,529 @@
+{
+  "_readme": {
+    "purpose": "큐레이션 허브 '장바구니' 상품 데이터 — C팀 스키마(허브_데이터_스키마_예시.json) 규격. 이 파일 하나만 고치면 사이트 링크·가격·상태가 즉시 바뀐다.",
+    "version": "2026-12-18 · 확정 8종 (상품분석 1차 선정리스트 반영 · 파르페by알레르망 → 미담 바숨 교체)",
+    "owner": "B팀(@jun999) 제작 → C팀 검수 → A팀 승인·배포",
+    "rules": [
+      "price·discount_rate는 '조회 시점 값'이며 price_checked_at과 반드시 함께 표기한다.",
+      "이미지는 파트너스가 제공하는 URL만 넣는다. 재편집·재배포 금지. 현재 8종 모두 null(제공 전) → 카드가 컬렉션 아이콘 블록으로 대체된다.",
+      "link_status가 pending이면 link 대신 fallback_link(예비 홈 링크)로 연결하고 '링크 준비중'을 표기한다.",
+      "8개 상품 링크를 수령하면 link 값만 교체하고 link_status를 active로 바꾼다. HTML은 고치지 않는다.",
+      "score는 A팀 스코어카드 확정 전이라 비워 두었다(임의 점수를 만들지 않는다)."
+    ]
+  },
+  "site": {
+    "brand": "장바구니",
+    "brand_sub": "큐레이션 허브",
+    "tagline": "이번 주 장바구니 8선",
+    "base_url": "https://chlrhkdwns12-boop.github.io/jangbaguni-hub/",
+    "locale": "ko-KR",
+    "edition": "2026-12-18 · 확정 8종",
+    "generated_at": "2026-12-18T04:40:00+09:00",
+    "engine": "static-html · github-pages · 0원(외부 유료 API·DB 없음)",
+    "default_link": "https://link.coupang.com/a/jy1yV9NbOu",
+    "default_link_source": "A팀 제공(2026-12-18) · 예비 홈 파트너스 링크",
+    "price_check_window": "2026-12-15 ~ 12-18",
+    "commission_note": "쿠팡파트너스 기본 3% 기준. 실제 요율은 파트너스 상품 화면 표기가 최종 기준입니다.",
+    "disclosure": {
+      "hub_badge": "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+      "price_note": "가격·재고·할인율은 조회 시점 기준이며 결제 화면과 다를 수 있습니다.",
+      "image_note": "상품 이미지는 쿠팡파트너스가 제공하는 이미지를 그대로 사용합니다.",
+      "image_todo": "현재 8종 모두 파트너스 제공 이미지가 없어 컬렉션 아이콘 블록으로 표시합니다."
+    }
+  },
+  "collections": [
+    {
+      "id": "living",
+      "name": "살림",
+      "ko_full": "생필품·세탁·주방·위생",
+      "color": "#123B34",
+      "target": "30~50대 1~2인 가구·주부",
+      "persona_line": "매달 사는 것만 골랐습니다",
+      "content_angle": "소모품 교체 주기·용량당 단가"
+    },
+    {
+      "id": "table",
+      "name": "식탁",
+      "ko_full": "식품·커피·간편식",
+      "color": "#7A4A20",
+      "target": "30~40대 직장인·자취",
+      "persona_line": "한 끼를 아끼는 대신 자주 사는 것",
+      "content_angle": "보관법·유통기한·용량 비교"
+    },
+    {
+      "id": "closet",
+      "name": "옷장",
+      "ko_full": "의류·잡화·신발",
+      "color": "#31405A",
+      "target": "20~40대 실용 소비자",
+      "persona_line": "유행보다 실패 없는 기본",
+      "content_angle": "사이즈 표기 비교·소재·세탁 주의"
+    },
+    {
+      "id": "appliance",
+      "name": "가전",
+      "ko_full": "가전·디지털",
+      "color": "#2A3B39",
+      "target": "30~40대 구매 결정권자",
+      "persona_line": "스펙은 숫자로 비교합니다",
+      "content_angle": "소음·전기요금·AS 기간 비교표"
+    },
+    {
+      "id": "health",
+      "name": "건강",
+      "ko_full": "생활건강·뷰티·위생",
+      "color": "#7B3B4A",
+      "target": "30~50대 자기관리",
+      "persona_line": "효과 대신 쓰는 법으로 설명합니다",
+      "content_angle": "사용 순서·성분 표기 읽기",
+      "note": "이번 기수 0건 — 다음 선정에서 채운다. 상품이 0건이면 탭을 만들지 않는다."
+    },
+    {
+      "id": "vehicle",
+      "name": "차량",
+      "ko_full": "차량용품·기사 생필품",
+      "color": "#1D3A57",
+      "target": "장거리 운전자·차량 소유자",
+      "persona_line": "차를 오래 타는 사람의 물건",
+      "content_angle": "호환 차종·설치 순서·계절 관리",
+      "note": "이번 기수 0건 — 「기사님 장바구니」 자산 승계 컬렉션."
+    }
+  ],
+  "products": [
+    {
+      "product_id": "living-0101",
+      "icon": "tissue",
+      "collection": "living",
+      "sub_category": "위생",
+      "title": "크리넥스 데코 앤 소프트 3겹 25m 30롤",
+      "title_short": "크리넥스 25m 30롤",
+      "brand": "유한킴벌리",
+      "why_line": "한 팩이면 두 달. 3겹·무형광 스펙 그대로입니다.",
+      "specs": [
+        "3겹 · 25m × 30롤",
+        "천연펄프 100% · 무형광",
+        "폭 98mm · 더마테스트"
+      ],
+      "price": 16000,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "16,000원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-17",
+      "price_source": "다나와 pcode 18372863(판매처에 쿠팡 표기) · 쿠팡 16,000원 무료배송",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 480,
+      "role": "클릭·재구매",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트(2026-12-18) · 가격 2026-12-17 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "화장지",
+        "3겹",
+        "생필품",
+        "대용량"
+      ],
+      "package_id": "living-0101",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "living-0102",
+      "icon": "bedding",
+      "collection": "living",
+      "sub_category": "침구",
+      "title": "미담 바숨 알러지케어 먼지없는 차렵이불 Q",
+      "title_short": "바숨 차렵이불 Q",
+      "brand": null,
+      "why_line": "겨울 이불 갈아입힐 때 무난한 퀸 차렵이불.",
+      "specs": [
+        "퀸(Q) 차렵이불",
+        "알러지케어 표기 제품",
+        "쿠팡 판매 확인"
+      ],
+      "caution": "구성(이불 단품·세트)과 색상은 판매 페이지 표기를 확인하세요.",
+      "price": 46910,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "46,910원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-18",
+      "price_source": "다나와 pcode 97776284(쿠팡 46,910원) — 당초 후보 파르페by알레르망에서 교체 확정",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 1407,
+      "role": "객단가·선물",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트(교체 확정) · 가격 2026-12-18 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "차렵이불",
+        "퀸",
+        "침구",
+        "이불"
+      ],
+      "package_id": "living-0102",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "closet-0103",
+      "icon": "underwear",
+      "collection": "closet",
+      "sub_category": "이너웨어",
+      "title": "마른파이브 여성용 히트터치 기모 발열내의 세트",
+      "title_short": "마른파이브 발열내의",
+      "brand": "마른파이브",
+      "why_line": "얇은 기모 안감 상하 세트. 겹쳐 입는 날이 줄어듭니다.",
+      "specs": [
+        "여성 상·하의 세트",
+        "기모(초극세사) 안감",
+        "FREE(44~66) ~ XL"
+      ],
+      "price": 15160,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "15,160원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-18",
+      "price_source": "4UPrice · 쿠팡 로켓배송 15,160원(최근 30일 15,160~19,800원)",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 455,
+      "role": "클릭·전환",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-18 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "발열내의",
+        "기모",
+        "여성",
+        "내의"
+      ],
+      "package_id": "closet-0103",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "closet-0104",
+      "icon": "jacket",
+      "collection": "closet",
+      "sub_category": "아우터",
+      "title": "네파 남성 투부스 경량구스 다운자켓 7L72020",
+      "title_short": "네파 투부스 7L72020",
+      "brand": "네파",
+      "why_line": "모델명이 특정되는 경량 구스. 출퇴근용으로 무난합니다.",
+      "specs": [
+        "모델 7L72020",
+        "남성 경량 구스 다운",
+        "겨울용 · 컬러 블랙 등"
+      ],
+      "caution": "판매처에 따라 정품·병행수입 표기가 다릅니다. 링크에서 확인하세요.",
+      "price": 125550,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "125,550원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-18",
+      "price_source": "다나와 pcode 96777413(판매처에 쿠팡 125,550원 표기)",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 3767,
+      "role": "수익·객단가",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-18 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "다운자켓",
+        "구스",
+        "남성",
+        "아우터"
+      ],
+      "package_id": "closet-0104",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "table-0105",
+      "icon": "dumpling",
+      "collection": "table",
+      "sub_category": "간편식",
+      "title": "CJ제일제당 비비고 왕교자 1.05kg × 2봉",
+      "title_short": "비비고 왕교자 2봉",
+      "brand": "CJ제일제당",
+      "why_line": "1.05kg 두 봉. 냉동실에 두면 한 끼가 해결됩니다.",
+      "specs": [
+        "1.05kg × 2봉(냉동)",
+        "100g당 195kcal",
+        "나트륨 100g당 360mg"
+      ],
+      "price": 13720,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "13,720원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-17",
+      "price_source": "다나와 pcode 3069346(판매처에 쿠팡 표기)",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 412,
+      "role": "클릭·반복구매",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-17 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "만두",
+        "비비고",
+        "냉동",
+        "간편식"
+      ],
+      "package_id": "table-0105",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "table-0106",
+      "icon": "steak",
+      "collection": "table",
+      "sub_category": "정육",
+      "title": "투뿔 1++ 특수부위 한우선물세트 구이용 1kg",
+      "title_short": "투뿔 1++ 한우 1kg",
+      "brand": "투뿔",
+      "why_line": "1++ 특수부위 1kg. 연말 홈파티 메인용입니다.",
+      "specs": [
+        "1++ 등급 · 특수부위",
+        "구이용 1kg 1세트",
+        "냉장·냉동 구분 확인"
+      ],
+      "caution": "등급·부위·중량·도착일은 상품 페이지 표기를 확인하세요.",
+      "price": 86150,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "86,150원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-17",
+      "price_source": "쿠팡 표시가 86,150원(정육 베스트100 확인)",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 2585,
+      "role": "수익·선물",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-17 조회",
+      "season": [
+        "winter",
+        "2026-12",
+        "holiday"
+      ],
+      "tags": [
+        "한우",
+        "1++",
+        "선물세트",
+        "구이용"
+      ],
+      "package_id": "table-0106",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "appliance-0107",
+      "icon": "humidifier",
+      "collection": "appliance",
+      "sub_category": "계절가전",
+      "title": "듀플렉스 대용량 무드등 초음파 가습기 DP-G50UH",
+      "title_short": "듀플렉스 가습기 4L",
+      "brand": "듀플렉스",
+      "why_line": "4L 물통에 무드등까지. 방에 두기 무난한 초음파식.",
+      "specs": [
+        "초음파식 · 4L급",
+        "무드등 내장",
+        "탁상용·사무실"
+      ],
+      "price": 23800,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "23,800원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-17",
+      "price_source": "쿠팡 23,800원(가습기 키워드 상위·리뷰 16,735건)",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 714,
+      "role": "클릭·계절",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-17 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "가습기",
+        "초음파",
+        "무드등",
+        "4L"
+      ],
+      "package_id": "appliance-0107",
+      "assets": null,
+      "qa": null
+    },
+    {
+      "product_id": "appliance-0108",
+      "icon": "heater",
+      "collection": "appliance",
+      "sub_category": "계절가전",
+      "title": "일월 에어로실버 듀얼하트 플러스 온수매트 싱글 100×200",
+      "title_short": "일월 온수매트 싱글",
+      "brand": "일월",
+      "why_line": "싱글 100×200cm. 안전 기능 표기가 있는 온수매트.",
+      "specs": [
+        "싱글 100×200cm",
+        "자연순환식 · 물탱크 1200ml",
+        "240W · 과열방지·자동전원차단"
+      ],
+      "caution": "사이즈(싱글·퀸)와 배송 조건은 링크에서 확인하세요.",
+      "price": 108800,
+      "list_price": null,
+      "discount_rate": null,
+      "price_display": "108,800원",
+      "price_note": "조회 시점 기준",
+      "price_checked_at": "2026-12-18",
+      "price_source": "다나와 pcode 18199289 · 쿠팡 108,800원(로켓배송)",
+      "partner": "coupang_partners",
+      "commission_rate_pct": 3,
+      "estimated_fee_krw": 3264,
+      "role": "수익·계절",
+      "link": null,
+      "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
+      "image_url": null,
+      "image_credit": null,
+      "score": {
+        "total": null,
+        "grade": null,
+        "note": "A팀 스코어카드 확정 후 기입"
+      },
+      "updated_at": "2026-12-18T04:40:00+09:00",
+      "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-18 조회",
+      "season": [
+        "winter",
+        "2026-12"
+      ],
+      "tags": [
+        "온수매트",
+        "일월",
+        "난방",
+        "싱글"
+      ],
+      "package_id": "appliance-0108",
+      "assets": null,
+      "qa": null
+    }
+  ],
+  "link_status_values": {
+    "active": "정상 판매 · 카드 노출 · 실제 상품 링크로 연결",
+    "sold_out": "품절 · 카드 유지 + '품절' 배지",
+    "expired": "링크 만료·상품 종료 · 카드 흐림 + 대체 안내",
+    "pending": "링크 발급 대기 · 카드 노출 + '링크 준비중' 표기 + 예비 홈 링크 연결"
+  }
+}
