@@ -3,7 +3,9 @@
 User-agent: *
 Allow: /
 Disallow: /build/
+Disallow: /_patch/
 Disallow: /README.md
+Disallow: /README_PATCH.md
 
 # 네이버 (예티)
 User-agent: Yeti

@@ -237,6 +237,15 @@ a { color: inherit; }
 .tab[aria-pressed="true"] .n { color: var(--ink-2); }
 .tab:hover { border-color: rgba(255, 255, 255, 0.45); }
 .tab[aria-pressed="true"]:hover { border-color: #fff; }
+/* 컬렉션 정적 페이지(/c/<id>/) — 탭을 링크로 쓸 때 현재 페이지 표시 */
+a.tab { text-decoration: none; }
+.tab[aria-current="page"] {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+}
+.tab[aria-current="page"] .n { color: var(--ink-2); }
+.tab[aria-current="page"]:hover { border-color: #fff; }
 
 /* ---------- 히어로 ---------- */
 .hero {
@@ -817,6 +826,14 @@ a { color: inherit; }
   padding-bottom: 1px;
 }
 .foot-links a:hover { color: #fff; border-color: #fff; }
+.foot-colls { gap: 8px 14px; padding-top: 2px; }
+.foot-coll-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #CFE0DA;
+  align-self: center;
+}
 
 .foot-disclosure { padding-top: 18px; }
 .foot-disclosure p {
