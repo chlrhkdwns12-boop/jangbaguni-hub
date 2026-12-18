@@ -577,11 +577,11 @@
       "commission_rate_pct": 3,
       "estimated_fee_krw": 714,
       "role": "클릭·계절",
-      "link": "https://link.coupang.com/a/jzn7yuyGSy",
+      "link": null,
       "fallback_link": "https://link.coupang.com/a/jy1yV9NbOu",
-      "link_status": "active",
-      "link_issued_by": "A팀(최광준 님 계정)",
-      "link_issued_at": "2026-12-18T09:56:02+09:00",
+      "link_status": "pending",
+      "link_issued_by": null,
+      "link_issued_at": null,
       "image_url": null,
       "image_credit": null,
       "score": {
@@ -589,7 +589,7 @@
         "grade": null,
         "note": "A팀 스코어카드 확정 후 기입"
       },
-      "updated_at": "2026-12-18T09:56:02+09:00",
+      "updated_at": "2026-12-18T09:59:38+09:00",
       "checked_source": "상품분석 1차 선정리스트 · 가격 2026-12-17 조회",
       "season": [
         "winter",
