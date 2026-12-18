@@ -18,6 +18,7 @@
   var qClear = document.getElementById('q-clear');
   var sortSel = document.getElementById('sort');
   var chipWrap = document.querySelector('.chips');
+  var toast = document.getElementById('toast');
   var FALLBACK_LINK = 'https://link.coupang.com/a/jy1yV9NbOu';
 
   var state = { collection: 'all', band: 'all', q: '', sort: 'default' };
@@ -31,7 +32,7 @@
   /* ---------- ① data/products.json 동기화 ---------- */
   function searchBlob(p) {
     var parts = [
-      p.title, p.title_short, p.why_line, p.sub_category,
+      p.title, p.title_short, p.why_line, p.sub_category, p.coupang_search,
       collectionName[p.collection] || '', (p.tags || []).join(' '), (p.specs || []).join(' ')
     ];
     return parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -43,11 +44,38 @@
     return '가격 확인 필요';
   }
 
-  function noteFor(status, label) {
+  /* U1 — 링크가 없는 카드는 '보기'가 아니라 '찾기'. 어느 검색어로 찾을지까지 문구에 담는다. */
+  function noteFor(status, keyword) {
+    var searchHint = keyword ? '쿠팡 홈으로 이동 → 검색창에 \'' + keyword + '\'' : '쿠팡 홈으로 이동';
     if (status === 'active') { return '쿠팡 상품 페이지로 이동 (새 창)'; }
     if (status === 'sold_out') { return '품절 · 판매처에서 확인'; }
-    if (status === 'expired') { return '판매 종료 · 쿠팡 홈으로 이동'; }
-    return '링크 준비중 · ' + label;
+    if (status === 'expired') { return '판매 종료 · ' + searchHint; }
+    return '링크 준비중 · ' + searchHint;
+  }
+
+  function btnLabelFor(status) {
+    if (status === 'active') { return '쿠팡에서 보기'; }
+    if (status === 'sold_out') { return '판매처 확인'; }
+    return '쿠팡에서 찾기';
+  }
+
+  /* U4·U5 — 카드의 검색어 줄과 복사 버튼을 데이터 값으로 맞춘다. */
+  function syncSearchRow(card, p) {
+    var kw = (p.coupang_search || '').trim();
+    var row = card.querySelector('.srch');
+    var word = card.querySelector('.srch-word');
+    var copy = card.querySelector('.srch-copy');
+    if (!kw) {
+      if (row) { row.hidden = true; }
+      return;
+    }
+    if (row) { row.hidden = false; }
+    if (word) { word.textContent = kw; }
+    if (copy) {
+      copy.dataset.copy = kw;
+      copy.setAttribute('aria-label', (p.title || '') + ' 쿠팡 검색어 복사');
+      if (copy.dataset.copied === 'true') { copy.textContent = '복사됨'; }
+    }
   }
 
   function syncCard(card, p) {
@@ -65,7 +93,7 @@
     card.dataset.search = searchBlob(p);
 
     if (btn) {
-      var btnLabel = status === 'sold_out' ? '판매처 확인' : '쿠팡에서 보기';
+      var btnLabel = btnLabelFor(status);
       btn.setAttribute('href', link);
       btn.dataset.status = status;
       if (label) { label.textContent = btnLabel; }
@@ -84,8 +112,10 @@
     }
 
     if (linknote) {
-      linknote.textContent = noteFor(status, status === 'expired' ? '쿠팡 홈으로 이동' : '쿠팡 홈으로 이동');
+      linknote.textContent = noteFor(status, (p.coupang_search || '').trim());
     }
+
+    syncSearchRow(card, p);
 
     if (priceEl) {
       priceEl.textContent = money(p);
@@ -215,11 +245,81 @@
     apply();
   }
 
-  function setQuery(value) {
+  function setQuery(value, opts) {
     state.q = value.trim().toLowerCase();
     if (qClear) { qClear.hidden = !state.q; }
+    if (!opts || !opts.silent) {
+      try {
+        var url = new URL(window.location.href);
+        var raw = value.trim();
+        if (raw) { url.searchParams.set('q', raw); } else { url.searchParams.delete('q'); }
+        window.history.replaceState(null, '', url.href);
+      } catch (e) { /* file:// 등에서는 주소를 바꾸지 않는다 */ }
+    }
     apply();
   }
+
+  /* U5 — 검색어 원클릭 복사(클립보드 API → 안 되면 임시 입력창 방식) */
+  var toastTimer = null;
+  function showToast(message) {
+    if (!toast) { return; }
+    toast.textContent = message;
+    toast.hidden = false;
+    toast.classList.add('show');
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+      toastTimer = setTimeout(function () { toast.hidden = true; }, 200);
+    }, 1800);
+  }
+
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () {
+          resolve(legacyCopy(text));
+        });
+        return;
+      }
+      resolve(legacyCopy(text));
+    });
+  }
+
+  grid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.srch-copy');
+    if (!btn) { return; }
+    ev.preventDefault();
+    var text = btn.dataset.copy || '';
+    if (!text) { return; }
+    copyText(text).then(function (ok) {
+      if (!ok) {
+        showToast('복사가 안 되면 검색어를 길게 눌러 직접 복사해 주세요.');
+        return;
+      }
+      btn.dataset.copied = 'true';
+      btn.textContent = '복사됨';
+      showToast('검색어 복사됨 · 쿠팡 검색창에 붙여넣기');
+      setTimeout(function () {
+        btn.dataset.copied = 'false';
+        btn.textContent = '복사';
+      }, 1800);
+    });
+  });
 
   /* 이벤트 */
   tabsWrap.addEventListener('click', function (ev) {
@@ -271,11 +371,17 @@
     }
   });
 
-  /* 시작 */
+  /* 시작 — ?c= 컬렉션과 ?q= 검색어를 함께 읽어 바로 적용한다(U3). */
   try {
-    var initial = new URL(window.location.href).searchParams.get('c');
-    if (initial && tabsWrap.querySelector('.tab[data-collection="' + initial + '"]')) {
-      selectCollection(initial, { silent: true });
+    var params = new URL(window.location.href).searchParams;
+    var initialC = params.get('c');
+    var initialQ = params.get('q');
+    if (initialQ) {
+      if (qInput) { qInput.value = initialQ; }
+      setQuery(initialQ, { silent: true });
+    }
+    if (initialC && tabsWrap.querySelector('.tab[data-collection="' + initialC + '"]')) {
+      selectCollection(initialC, { silent: true });
     } else {
       syncCounts();
       apply();

@@ -567,6 +567,93 @@ a { color: inherit; }
   line-height: 1.4;
   color: var(--muted-2);
   text-align: center;
+  word-break: keep-all;
+}
+
+/* ---------- 검색어 + 원클릭 복사 (U4·U5) ---------- */
+.srch {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 6px 5px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  min-width: 0;
+}
+.srch-label {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+.srch-word {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  /* 모델명이 잘리지 않도록 두 줄까지 보여준다(잘리면 검색어를 직접 입력할 수 없다) */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: #0F1B18;
+}
+.srch-copy {
+  flex: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.srch-copy:hover,
+.srch-copy[data-copied="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.srch-copy:focus-visible {
+  outline: 2px solid var(--ink-2);
+  outline-offset: 2px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%) translateY(6px);
+  z-index: 60;
+  max-width: calc(100% - 32px);
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(16, 28, 25, 0.94);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .srch-copy, .toast { transition: none; }
 }
 
 /* ---------- 빈 결과 ---------- */
