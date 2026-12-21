@@ -1,0 +1,1 @@
+OK: index.html == data/products.json (상품 32건 · 컬렉션 11개)

@@ -1,0 +1,39 @@
+PASS  JSON-LD 파싱(단일 블록) · @context schema.org
+PASS  JSON-LD @type ItemList · numberOfItems 32 · url == base_url
+PASS  JSON-LD 32 Product · 이름·sku·순서가 products.json 과 일치
+PASS  offers 32/32 — Offer·price·KRW·priceValidUntil·availability·url·itemCondition 정합
+PASS  availability 32/32 유효한 schema.org 값 (InStock 32)
+PASS  brand 32/32 (@type Brand · name 비어 있지 않음)
+PASS  active 7 offer url = 직링크 · pending 25 offer url = 허브 #product_id
+PASS  모든 상품 앵커 id = product_id (32/32, 중복 0)
+PASS  sitemap 루트 urlset · sitemaps.org 스키마
+PASS  sitemap URL 13개 — 홈 · notice/ · 컬렉션 11 (중복 0)  [13개]
+PASS  sitemap lastmod 전부 2026-12-19  [['2026-12-19']]
+PASS  sitemap changefreq/priority 유효값
+PASS  sitemap URL 에 #조각·쿼리 없음
+PASS  sitemap 13/13 실제 파일 존재 (GitHub Pages 404 없음)
+PASS  sitemap loc == 각 페이지 canonical
+PASS  컬렉션 페이지 11개 — title <=60자 · description 80~140자
+PASS  컬렉션 페이지 title 11개 고유 · 홈 제목과 다름
+PASS  컬렉션 페이지 description 11개 고유 · 홈 설명과 다름
+PASS  컬렉션 페이지 JSON-LD CollectionPage·ItemList 정합
+PASS  컬렉션 페이지 상품 링크 rel/target 속성
+PASS  컬렉션 페이지 robots index,follow · h1 1개  [robots=[] h1=[]]
+PASS  홈 푸터 컬렉션 링크 11개 (내부 링크 그래프)
+PASS  google-site-verification 실제 코드 (placeholder 아님)
+PASS  naver-site-verification placeholder 유지 — index·notice 2곳, 주석 안에만(실제 메타태그 0)  [idx comment=13 / notice comment=1]
+PASS  placeholder 'USERNAME' 잔재 0 (index·notice·sitemap·robots·products.json)
+PASS  A9 — '천연펄프 100%' 잔재 0 (HTML·JSON·JS·CSS·XML·TXT 전체)
+PASS  A9 — '천연펄프 · 무형광' 반영 (index·products.json·c/living)
+PASS  F5 weekly_picks 3종 — 실재·중복 0·active 직링크·건강 컬렉션 제외·가격 내림차순  [['appliance-0108', 'table-0106', 'closet-0104']]
+PASS  F5 띠 — 칩 3개 · href #product_id == data-pick == weekly_picks
+PASS  F5 띠 — 직링크 3개가 각 상품 active link 와 일치 · rel/target 속성
+PASS  F5 띠 — 제목·이유·선정 기준·공정위 고지 문구 포함 · 홈 h1 1개·h2에 pick3
+PASS  깨진 내부 링크·이미지 0 — 홈·notice·404·컬렉션 11페이지 전수
+PASS  외부 링크는 link.coupang.com 또는 자사 주소만 (<img> 태그 0)  [ext=[] img=[]]
+PASS  OG·Twitter 이미지 파일 실재 (assets/og-cover.png)
+PASS  canonical·og:url = 페이지 주소 · og:title = title · og:description 존재 · twitter:card (12페이지)
+PASS  금칙어 0 — 홈·notice·404·컬렉션 11페이지
+PASS  대가성 고지 전문 — index · notice · 컬렉션 전부
+
+총 37건 · FAIL 0건

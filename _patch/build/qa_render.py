@@ -116,6 +116,61 @@ def main():
         anchors = page.eval_on_selector_all("#grid .card", "els => els.map(e => e.id)")
         check("카드 앵커 id = product_id (32개, 고유)", len(anchors) == 32 and len(set(anchors)) == 32, str(len(set(anchors))))
 
+        # ---------- F5 — '이번 주 먼저 볼 3종' 띠 ----------
+        f5 = json.load(open(os.path.join(SITE, "data", "products.json"), encoding="utf-8"))
+        f5_wp = f5["site"]["weekly_picks"]
+        f5_ids = f5_wp["items"]
+        f5_by = {p["product_id"]: p for p in f5["products"]}
+        pick = page.locator(".pick3")
+        check("F5 띠 노출 — 제목·이유 문구",
+              pick.count() == 1 and pick.locator("#pick3-title").inner_text().strip() == "이번 주 먼저 볼 3종"
+              and f5_wp["reason"] in pick.inner_text(),
+              pick.locator(".pick3-head").inner_text().replace("\n", " ")[:80])
+        pick_box = pick.bounding_box() or {}
+        cat_box = page.locator("#catalog-title").bounding_box() or {}
+        check("F5 띠가 히어로 바로 아래·첫 화면(1440×900) 안",
+              pick_box.get("y", 9e9) < cat_box.get("y", 0) and pick_box.get("y", 9e9) + 40 < 900,
+              f"y={pick_box.get('y')} catalogY={cat_box.get('y')}")
+        chips = page.eval_on_selector_all(
+            ".pick3 .pick3-chip",
+            "els => els.map(e => [e.getAttribute('href'), e.dataset.pick, e.querySelector('.pick3-name').textContent, e.querySelector('.pick3-price').textContent])")
+        check("F5 칩 3개 — href=#product_id·이름·가격 일치",
+              len(chips) == 3 and [c[0] for c in chips] == ["#" + i for i in f5_ids]
+              and [c[1] for c in chips] == f5_ids
+              and [c[2] for c in chips] == [f5_by[i]["title_short"] for i in f5_ids]
+              and [c[3] for c in chips] == [f5_by[i]["price_display"] for i in f5_ids],
+              json.dumps(chips, ensure_ascii=False)[:160])
+        buys = page.eval_on_selector_all(
+            ".pick3 .pick3-buy",
+            "els => els.map(e => [e.getAttribute('href'), e.getAttribute('rel'), e.getAttribute('target')])")
+        check("F5 직링크 3개 = active link · sponsored·새 창",
+              len(buys) == 3 and [b[0] for b in buys] == [f5_by[i]["link"] for i in f5_ids]
+              and all(b[1] == "sponsored nofollow noopener" and b[2] == "_blank" for b in buys),
+              json.dumps(buys, ensure_ascii=False)[:160])
+        # 칩 클릭 → #product_id 앵커로 이동, 상단 고정 바(고지+헤더+탭)에 제목이 가리지 않음
+        page.click('.pick3-chip[data-pick="table-0106"]')
+        page.wait_for_timeout(800)
+        tb = page.evaluate("() => document.querySelector('.topbar').getBoundingClientRect().bottom")
+        cb = page.evaluate("() => { const r = document.getElementById('table-0106').getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; }")
+        check("F5 칩 클릭 → #table-0106 앵커 이동 · 카드가 상단 바에 가리지 않음",
+              page.url.endswith("#table-0106") and cb["top"] >= tb - 1 and cb["top"] < 900,
+              f"hash={page.url.split('#')[-1]} cardTop={cb['top']:.0f} topbarBottom={tb:.0f}")
+        check("F5 앵커 착지 카드 :target 강조",
+              page.evaluate("() => document.getElementById('table-0106').matches(':target')"))
+        # 필터에 가려진 카드여도 칩을 누르면 필터를 풀고 그 카드로 이동
+        page.fill("#q", "가습기")
+        page.wait_for_timeout(150)
+        hidden_before = page.evaluate("() => document.getElementById('appliance-0108').hidden")
+        page.click('.pick3-chip[data-pick="appliance-0108"]')
+        page.wait_for_timeout(800)
+        shown_after = page.locator("#grid .card:not([hidden])").count()
+        check("F5 필터 중 칩 클릭 → 필터 해제 후 카드로 이동",
+              bool(hidden_before) and shown_after == 32
+              and page.evaluate("() => !document.getElementById('appliance-0108').hidden"),
+              f"hiddenBefore={hidden_before} shownAfter={shown_after}")
+        page.goto(BASE + "/", wait_until="networkidle")
+        page.wait_for_timeout(150)
+
         body_text = page.locator("body").inner_text()
         check("상단 대가성 고지", "쿠팡 파트너스 활동" in page.locator(".disclosure-bar").inner_text())
         check("하단 고정 고지", "쿠팡 파트너스 활동" in page.locator(".disclosure-bottom").inner_text())
@@ -258,6 +313,14 @@ def main():
         # 데스크톱 미리보기
         page.goto(BASE + "/", wait_until="networkidle")
         preview_font(page)
+        # F5 검수용 스크린샷 (2배율 · 첫 화면과 띠 부분)
+        shot = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        shot.goto(BASE + "/", wait_until="networkidle")
+        preview_font(shot)
+        shot.wait_for_timeout(200)
+        shot.screenshot(path=os.path.join(ROOT, "site_f5_desktop_viewport.png"))
+        shot.locator(".pick3").screenshot(path=os.path.join(ROOT, "site_f5_desktop_strip.png"))
+        shot.close()
         # 미리보기에서만 하단 고정 바를 문서 끝에 붙인다(전체 페이지 캡처에서 화면 중간에 겹치는 것 방지)
         page.add_style_tag(content=".disclosure-bottom{position:static}")
         page.screenshot(path=os.path.join(ROOT, "site32_preview_desktop.png"), full_page=True)
@@ -274,7 +337,17 @@ def main():
         overflow = m.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
         check("모바일 가로 스크롤 0", overflow <= 0, f"overflow={overflow}px")
         check("모바일 카드 32개", m.locator("#grid .card").count() == 32)
+        m_top = m.evaluate("() => { const r = document.querySelector('.pick3').getBoundingClientRect(); return {top: r.top, bottom: r.bottom, w: r.width}; }")
+        check("모바일 F5 띠 — 3종 노출·띠 시작이 첫 화면 안·가로 넘침 없음",
+              m.locator(".pick3 .pick3-item").count() == 3
+              and m.locator(".pick3-chip").count() == 3
+              and m.locator(".pick3-buy").count() == 3
+              and m_top["w"] <= 390 and m_top["top"] < 844,
+              json.dumps(m_top))
         preview_font(m)
+        m.wait_for_timeout(200)
+        m.screenshot(path=os.path.join(ROOT, "site_f5_mobile_viewport.png"))
+        m.locator(".pick3").screenshot(path=os.path.join(ROOT, "site_f5_mobile_strip.png"))
         m.add_style_tag(content=".disclosure-bottom{position:static}")
         m.screenshot(path=os.path.join(ROOT, "site32_preview_mobile.png"), full_page=True)
 

@@ -85,6 +85,41 @@ def main():
     check("하단 고정 고지 바", 'class="disclosure-bottom"' in idx)
     check("카드마다 파트너스 배지", idx.count("badge-partner") == len(products), str(idx.count("badge-partner")))
 
+    # 2-1) F5 — '이번 주 먼저 볼 3종' 띠 (2026-12-19)
+    wp = site.get("weekly_picks") or {}
+    wp_ids = wp.get("items") or []
+    wp_ok = (len(wp_ids) == 3 and len(set(wp_ids)) == 3
+             and all(i in by_id for i in wp_ids)
+             and all(by_id[i].get("link_status") == "active" for i in wp_ids)
+             and all(by_id[i].get("collection") != "health" for i in wp_ids)
+             and all((by_id[a].get("price") or 0) >= (by_id[b].get("price") or 0)
+                     for a, b in zip(wp_ids, wp_ids[1:])))
+    check("F5 weekly_picks 3종 — active 직링크·건강 컬렉션 제외·가격 내림차순", wp_ok, str(wp_ids))
+    m_pick = re.search(r'<!-- pick3:start.*?-->(.*?)<!-- pick3:end -->', idx, re.S)
+    pick_block = m_pick.group(1) if m_pick else ""
+    check("F5 띠 생성 구간 존재 · 제목 '이번 주 먼저 볼 3종'",
+          bool(m_pick) and 'id="pick3-title"' in pick_block and '이번 주 먼저 볼 3종' in pick_block)
+    chip_ids = re.findall(r'<a class="pick3-chip" href="#([a-z0-9-]+)" data-pick="([a-z0-9-]+)">', pick_block)
+    check("F5 칩 3개 · href #product_id == data-pick == weekly_picks · 카드 앵커 실재",
+          len(chip_ids) == 3 and [c[0] for c in chip_ids] == wp_ids and [c[1] for c in chip_ids] == wp_ids
+          and all(f'<article class="card" id="{i}"' in idx for i in wp_ids),
+          str(chip_ids))
+    names = re.findall(r'<span class="pick3-name">(.*?)</span>', pick_block)
+    prices = re.findall(r'<span class="pick3-price">(.*?)</span>', pick_block)
+    want_names = [by_id[i].get("title_short") for i in wp_ids]
+    want_prices = [by_id[i].get("price_display") for i in wp_ids]
+    check("F5 칩 이름·가격이 products.json 과 일치", names == want_names and prices == want_prices,
+          f"{names} / {prices}")
+    ranks = re.findall(r'<span class="pick3-rank" aria-hidden="true">(\d+)</span>', pick_block)
+    check("F5 순번 1·2·3", ranks == ["1", "2", "3"], str(ranks))
+    buys = re.findall(r'<a class="pick3-buy" href="([^"]+)" target="_blank" rel="sponsored nofollow noopener" data-status="([^"]+)"', pick_block)
+    check("F5 직링크 3개 = 각 상품 active link · https·sponsored·새 창",
+          len(buys) == 3 and [b[0] for b in buys] == [by_id[i]["link"] for i in wp_ids]
+          and all(b[1] == "active" and b[0].startswith("https://link.coupang.com/") for b in buys),
+          str([b[0][:40] for b in buys]))
+    check("F5 띠 안에 공정위 고지 문구 · 선정 기준 문구",
+          DISCLOSURE in pick_block and "선정 기준" in pick_block and (wp.get("reason") or "") in pick_block)
+
     # 3) 가격 표기
     bad_price = [p["product_id"] for p in products
                  if "조회 시점 기준" not in p.get("price_note", "") or not p.get("price_checked_at")]

@@ -1,0 +1,93 @@
+PASS  금칙어 0 — 가격 단정
+PASS  금칙어 0 — 순위 단정
+PASS  금칙어 0 — 효능·의료
+PASS  금칙어 0 — 보증·과장
+PASS  금칙어 0 — 클릭 유도
+PASS  금칙어 0 — 요금·가격 단정
+PASS  금칙어 0 — 조건부 대가성
+PASS  금칙어 0 — 후기 표기
+PASS  대가성 고지 전문 — index.html
+PASS  대가성 고지 전문 — notice/index.html
+PASS  대가성 고지 — JSON hub_badge
+PASS  상단 고지 바
+PASS  하단 고정 고지 바
+PASS  카드마다 파트너스 배지  [32]
+PASS  F5 weekly_picks 3종 — active 직링크·건강 컬렉션 제외·가격 내림차순  [['appliance-0108', 'table-0106', 'closet-0104']]
+PASS  F5 띠 생성 구간 존재 · 제목 '이번 주 먼저 볼 3종'
+PASS  F5 칩 3개 · href #product_id == data-pick == weekly_picks · 카드 앵커 실재  [[('appliance-0108', 'appliance-0108'), ('table-0106', 'table-0106'), ('closet-0104', 'closet-0104')]]
+PASS  F5 칩 이름·가격이 products.json 과 일치  [['일월 온수매트 싱글', '투뿔 1++ 한우 1kg', '네파 투부스 7L72020'] / ['124,000원', '86,150원', '70,550원']]
+PASS  F5 순번 1·2·3  [['1', '2', '3']]
+PASS  F5 직링크 3개 = 각 상품 active link · https·sponsored·새 창  [['https://link.coupang.com/a/jzmQHIPe0G', 'https://link.coupang.com/a/jznGTINfHM', 'https://link.coupang.com/a/jzmtUYFFEy']]
+PASS  F5 띠 안에 공정위 고지 문구 · 선정 기준 문구
+PASS  가격마다 '조회 시점 기준' + 확인일  [[]]
+PASS  가격 확인일 표기(카드)  [32]
+PASS  확인일 형식 YYYY-MM-DD  [[]]
+PASS  확인일이 가격 확인 구간 안  [2026-12-08 ~ 12-18]
+PASS  상품 필수 필드  [[]]
+PASS  건당 수수료 계산 일치(단가×3%)  [[]]
+PASS  pending 상품은 예비 홈 링크만 사용  [[]]
+PASS  active 7 · pending 25 (라이브 정본)  [active=7 pending=25]
+PASS  active 상품은 직링크·발급 정보 보유  [[]]
+PASS  모든 상품 brand 값 보유  [[]]
+PASS  A9 '천연펄프 100%' 잔재 0 (모든 상품·사이트)
+PASS  product_id 중복 0  [[]]
+PASS  총 32종  [32]
+PASS  1차 8종 보존  [[]]
+PASS  구성 8 + 12 + 12  [{'b1': 8, 'w2': 12, 'w1': 12}]
+PASS  상품명 중복 0  [[]]
+PASS  교체 상품 반영(바숨 차렵이불 Q)
+PASS  교체 전 상품 제거(파르페)
+PASS  컬렉션 11개 정의  [11]
+PASS  컬렉션 참조 정상  [['living', 'table', 'closet', 'appliance', 'health', 'vehicle', 'pet', 'kitchen', 'beauty', 'digital', 'baby']]
+PASS  상품 0건 컬렉션 없음  [{'living': 3, 'closet': 2, 'table': 7, 'appliance': 5, 'vehicle': 2, 'pet': 2, 'health': 5, 'kitchen': 2, 'beauty': 2, 'digital': 1, 'baby': 1}]
+PASS  컬렉션별 합 = 32  [{'living': 3, 'closet': 2, 'table': 7, 'appliance': 5, 'vehicle': 2, 'pet': 2, 'health': 5, 'kitchen': 2, 'beauty': 2, 'digital': 1, 'baby': 1}]
+PASS  컬렉션 색값 전부 지정
+PASS  탭 = 전체 + 상품 있는 컬렉션  [['all', 'appliance', 'baby', 'beauty', 'closet', 'digital', 'health', 'kitchen', 'living', 'pet', 'table', 'vehicle']]
+PASS  교차 추천 product_id↔상품명 정합(24종)  [[]]
+PASS  C팀 정정 반영 — 루니엘 교차 추천 = appliance-0003  [appliance-0003 / appliance-0003]
+PASS  C팀 정정 반영 — 원래 값 보존(product_id_original)
+PASS  정본 ID 확인 — kitchen-0002 = 테팔, appliance-0003 = 루니엘
+PASS  정정 내역 9건 기록  [9]
+PASS  C팀 w1 가격·수수료 원본 일치  [[]]
+PASS  C팀 w1 12종 전부 반영  [[]]
+PASS  C팀 w1 수수료 합계 = 6,416원  [6416]
+PASS  C팀 w2 가격·수수료 원본 일치  [[]]
+PASS  C팀 w2 12종 전부 반영  [[]]
+PASS  C팀 w2 수수료 합계 = 50,568원  [50568]
+PASS  32종 수수료 합계 기록 일치  [32종 1건씩 판매 시 건당 수수료 합계 68,874원(3% 상한 추정치).]
+PASS  메타 — google-site-verification
+PASS  메타 — naver-site-verification
+PASS  메타 — canonical
+PASS  메타 — og:title
+PASS  메타 — og:description
+PASS  메타 — og:image
+PASS  메타 — twitter:card
+PASS  메타 — description
+PASS  title 60자 이내  [27자 장바구니 — 이번 주 살림·식탁·건강·가전 32선]
+PASS  title == site.seo_title  [장바구니 — 이번 주 살림·식탁·건강·가전 32선]
+PASS  description 80~140자  [92자]
+PASS  description == site.seo_description
+PASS  JSON-LD 파싱
+PASS  JSON-LD 상품 32건  [32 / 32]
+PASS  JSON-LD Product 타입
+PASS  JSON-LD 상품명이 products.json 과 일치
+PASS  JSON-LD offers 32/32 — price·KRW·priceValidUntil·availability·url  [[]]
+PASS  JSON-LD sku 32/32 == product_id
+PASS  JSON-LD brand 32/32 (누락 2종 포함) == products.json brand  [[]]
+PASS  sitemap URL 13건 (홈·notice·컬렉션 11)  [13]
+PASS  sitemap lastmod 전부 2026-12-19  [['2026-12-19']]
+PASS  sitemap 이 base_url 기준  [['https://chlrhkdwns12-boop.github.io/jangbaguni-hub/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/notice/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/living/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/table/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/closet/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/appliance/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/health/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/vehicle/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/pet/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/kitchen/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/beauty/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/digital/', 'https://chlrhkdwns12-boop.github.io/jangbaguni-hub/c/baby/']]
+PASS  sitemap URL 이 실제 존재하는 파일 (404 없음)  [[]]
+PASS  robots.txt Sitemap 라인
+PASS  OG 이미지 파일 존재
+PASS  결과 요약 문구(정적) 32개 · 링크 준비중 25개  [pending=25]
+PASS  컬렉션 정적 페이지 11개 존재 + 홈 푸터 링크  [['living', 'table', 'closet', 'appliance', 'health', 'vehicle', 'pet', 'kitchen', 'beauty', 'digital', 'baby']]
+PASS  1차 표기('8선') 잔재 0  [[]]
+PASS  외부 스크립트·폰트 요청 0  [[]]
+PASS  이미지 태그 0(파트너스 이미지 준비 전)
+PASS  아이콘 32종 전부 렌더  [32]
+PASS  상품 아이콘이 아이콘 사전에 존재  [[]]
+PASS  아이콘 미사용 0 (상품 아이콘 + 컬렉션 기본 아이콘)  [[]]
+PASS  컬렉션 11개 모두 기본 아이콘 보유  [[]]
+
+총 91건 · FAIL 0건

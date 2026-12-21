@@ -263,10 +263,17 @@ def main():
           'name="google-site-verification" content="UFTfoIYdx-' in idx
           and 'GOOGLE_SITE_VERIFICATION_CODE_PLACEHOLDER' not in idx
           and 'GOOGLE_SITE_VERIFICATION_CODE_PLACEHOLDER' not in notice)
-    check("naver-site-verification placeholder 유지 — index·notice 2곳",
+    # A1 대기 — placeholder 는 주석 안에만 둔다(실제 메타태그로 내보내지 않음 → 잘못된 소유확인 토큰이 색인에 남지 않음)
+    naive_meta = '<meta name="naver-site-verification" content="' + NAVER_PLACEHOLDER + '" />'
+    no_comment_idx = re.sub(r'<!--.*?-->', '', idx, flags=re.S)
+    no_comment_notice = re.sub(r'<!--.*?-->', '', notice, flags=re.S)
+    check("naver-site-verification placeholder 유지 — index·notice 2곳, 주석 안에만(실제 메타태그 0)",
           idx.count(NAVER_PLACEHOLDER) == 1 and notice.count(NAVER_PLACEHOLDER) == 1
-          and 'name="naver-site-verification" content="' + NAVER_PLACEHOLDER + '"' in idx
-          and 'name="naver-site-verification" content="' + NAVER_PLACEHOLDER + '"' in notice)
+          and naive_meta in idx and naive_meta in notice
+          and 'naver-site-verification' not in no_comment_idx
+          and 'naver-site-verification' not in no_comment_notice
+          and idx.count('<!--') >= 1,
+          f"idx comment={idx.count('<!--')} / notice comment={notice.count('<!--')}")
     check("placeholder 'USERNAME' 잔재 0 (index·notice·sitemap·robots·products.json)",
           all("USERNAME" not in read(r) for r in ("index.html", "notice/index.html", "sitemap.xml", "robots.txt", "data/products.json")))
 
@@ -289,6 +296,114 @@ def main():
     a9_ok = ("천연펄프 · 무형광" in read("index.html") and "천연펄프 · 무형광" in read("data/products.json")
              and "천연펄프 · 무형광" in read("c/living/index.html"))
     check("A9 — '천연펄프 · 무형광' 반영 (index·products.json·c/living)", a9_ok)
+
+    # ---------- 6-1) F5 — '이번 주 먼저 볼 3종' 띠 ----------
+    wp = site.get("weekly_picks") or {}
+    wp_ids = wp.get("items") or []
+    by_id = {p["product_id"]: p for p in products}
+    wp_ok = (len(wp_ids) == 3 and len(set(wp_ids)) == 3 and all(i in by_id for i in wp_ids)
+             and all(by_id[i].get("link_status") == "active" and by_id[i].get("collection") != "health"
+                     for i in wp_ids)
+             and all((by_id[a].get("price") or 0) >= (by_id[b].get("price") or 0)
+                     for a, b in zip(wp_ids, wp_ids[1:])))
+    check("F5 weekly_picks 3종 — 실재·중복 0·active 직링크·건강 컬렉션 제외·가격 내림차순",
+          wp_ok, f"{wp_ids}")
+    m_pick = re.search(r'<!-- pick3:start.*?-->(.*?)<!-- pick3:end -->', idx, re.S)
+    pick_block = m_pick.group(1) if m_pick else ""
+    chip_hrefs = re.findall(r'<a class="pick3-chip" href="#([a-z0-9-]+)" data-pick="([a-z0-9-]+)">', pick_block)
+    check("F5 띠 — 칩 3개 · href #product_id == data-pick == weekly_picks",
+          len(chip_hrefs) == 3 and [h[0] for h in chip_hrefs] == wp_ids
+          and [h[1] for h in chip_hrefs] == wp_ids
+          and all(h[0] == h[1] and f'id="{h[0]}"' in idx for h in chip_hrefs),
+          f"{chip_hrefs}")
+    buy_pairs = re.findall(r'<a class="pick3-buy" href="([^"]+)" target="_blank" rel="sponsored nofollow noopener" data-status="([^"]+)"', pick_block)
+    check("F5 띠 — 직링크 3개가 각 상품 active link 와 일치 · rel/target 속성",
+          len(buy_pairs) == 3
+          and [b[0] for b in buy_pairs] == [by_id[i]["link"] for i in wp_ids]
+          and all(b[1] == "active" for b in buy_pairs))
+    pick_text = html_lib.unescape(re.sub(r'<[^>]+>', ' ', pick_block))
+    check("F5 띠 — 제목·이유·선정 기준·공정위 고지 문구 포함 · 홈 h1 1개·h2에 pick3",
+          'id="pick3-title">' + (wp.get("title") or '') in pick_block
+          and (wp.get("reason") or '') in pick_text
+          and '선정 기준' in pick_text
+          and DISCLOSURE in pick_text
+          and len(re.findall(r'<h1[\s>]', idx)) == 1
+          and 'id="pick3-title"' in idx and idx.index('id="pick3-title"') < idx.index('id="catalog-title"'))
+
+    # ---------- 6-2) 깨진 링크·이미지 0 (사이트 전체) ----------
+    pages = ["index.html", "notice/index.html", "404.html"] + [f"c/{cid}/index.html" for cid in cols if counts.get(cid)]
+    broken, bad_ext, img_tags = [], [], []
+    allowed_hosts = {"link.coupang.com"}
+    base_host = base.split("/")[2]
+    base_path = "/" + base.split("/", 3)[3]
+    for rel in pages:
+        body = read(rel)
+        page_dir = os.path.dirname(os.path.join(SITE, rel))
+        for attr, val in re.findall(r'\b(href|src)="([^"]+)"', body):
+            val = html_lib.unescape(val)
+            if val.startswith(("data:", "mailto:", "javascript:", "tel:")):
+                continue
+            if val.startswith("#"):
+                continue
+            if re.match(r"^https?://", val):
+                host = val.split("/")[2]
+                if host not in allowed_hosts | {base_host}:
+                    bad_ext.append((rel, val[:80]))
+                continue
+            if val.startswith("/"):
+                if val.startswith(base_path):
+                    val = "/" + val[len(base_path):]
+                else:
+                    bad_ext.append((rel, val[:80]))
+                    continue
+                target = os.path.join(SITE, val.lstrip("/"))
+            else:
+                path_part = val.split("#")[0].split("?")[0]
+                if not path_part:
+                    continue
+                target = os.path.normpath(os.path.join(page_dir, path_part))
+            if val.endswith("/") or os.path.isdir(target):
+                target = os.path.join(target, "index.html")
+            if not os.path.isfile(target):
+                broken.append((rel, val[:80]))
+        for m in re.finditer(r'<img\b[^>]*>', body):
+            img_tags.append((rel, m.group(0)[:80]))
+    check("깨진 내부 링크·이미지 0 — 홈·notice·404·컬렉션 11페이지 전수",
+          not broken, broken[:5])
+    check("외부 링크는 link.coupang.com 또는 자사 주소만 (<img> 태그 0)",
+          not bad_ext and not img_tags, f"ext={bad_ext[:3]} img={img_tags[:2]}")
+    check("OG·Twitter 이미지 파일 실재 (assets/og-cover.png)",
+          os.path.getsize(os.path.join(SITE, "assets", "og-cover.png")) > 0
+          and all('property="og:image" content="' + base + 'assets/og-cover.png"' in read(r) for r in pages if r != "404.html"))
+
+    # ---------- 6-3) canonical · OG · 메타 정합 (전 페이지) ----------
+    meta_bad = []
+    for rel in pages:
+        body = read(rel)
+        if rel == "404.html":
+            if 'name="robots" content="noindex' not in body:
+                meta_bad.append((rel, "robots noindex"))
+            continue
+        page_url = base + ("" if rel == "index.html" else rel.rsplit("index.html", 1)[0])
+        canon = re.search(r'<link rel="canonical" href="([^"]+)"', body)
+        ogurl = re.search(r'<meta property="og:url" content="([^"]+)"', body)
+        ttl = re.search(r'<title>(.*?)</title>', body, re.S)
+        ogt = re.search(r'<meta property="og:title" content="(.*?)"', body, re.S)
+        desc = re.search(r'<meta name="description" content="(.*?)"', body, re.S)
+        ogd = re.search(r'<meta property="og:description" content="(.*?)"', body, re.S)
+        tcard = re.search(r'<meta name="twitter:card" content="summary_large_image"', body)
+        if not canon or canon.group(1) != page_url:
+            meta_bad.append((rel, "canonical"))
+        if not ogurl or ogurl.group(1) != page_url:
+            meta_bad.append((rel, "og:url"))
+        if not (ttl and ogt and html_lib.unescape(ttl.group(1)) == html_lib.unescape(ogt.group(1))):
+            meta_bad.append((rel, "og:title != title"))
+        if not (desc and ogd and desc.group(1).strip() and ogd.group(1).strip()):
+            meta_bad.append((rel, "og:description 없음"))
+        if not tcard:
+            meta_bad.append((rel, "twitter:card"))
+    check("canonical·og:url = 페이지 주소 · og:title = title · og:description 존재 · twitter:card (12페이지)",
+          not meta_bad, meta_bad[:4])
 
     # ---------- 7) 금칙어(홈·컬렉션) ----------
     sys.path.insert(0, HERE)

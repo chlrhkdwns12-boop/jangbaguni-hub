@@ -321,6 +321,25 @@
     });
   });
 
+  /* F5 — '이번 주 먼저 볼 3종' 칩: 지금 필터(검색·가격대·컬렉션)에 가려진 카드라면
+     필터를 모두 풀고 그 카드(#product_id)로 이동한다. 카드가 보이면 기본 앵커 이동 그대로. */
+  var pick3 = document.querySelector('.pick3');
+  if (pick3) {
+    pick3.addEventListener('click', function (ev) {
+      var chip = ev.target.closest('.pick3-chip');
+      if (!chip || !chip.dataset.pick) { return; }
+      var target = document.getElementById(chip.dataset.pick);
+      if (!target || !target.hidden) { return; }
+      ev.preventDefault();
+      if (qInput) { qInput.value = ''; }
+      setQuery('', { silent: true });
+      setBand('all');
+      selectCollection('all', { silent: true });
+      try { window.history.replaceState(null, '', '#' + chip.dataset.pick); } catch (e) { /* 무시 */ }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   /* 이벤트 */
   tabsWrap.addEventListener('click', function (ev) {
     var tab = ev.target.closest('.tab');

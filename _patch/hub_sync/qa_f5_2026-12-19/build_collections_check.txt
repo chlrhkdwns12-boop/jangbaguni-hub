@@ -1,0 +1,1 @@
+OK: 컬렉션 페이지 11개 + sitemap.xml == data/products.json

@@ -296,6 +296,60 @@ def colfoot_html(data, counts):
     return "\n".join("        " + line for line in out)
 
 
+# ---------- F5 — '이번 주 먼저 볼 3종' 띠 ----------
+PICK_EXCLUDED_COLLECTIONS = ("health",)  # 건강기능식품·효능 표기 제한 컬렉션은 선정 제외
+
+
+def pick3_items(data):
+    """이번 주 먼저 볼 3종을 고른다.
+    ① site.weekly_picks.items 가 3개(중복 0·실재)이면 그 순서대로.
+    ② 없으면 자동: active 직링크 + 건강 컬렉션 제외 → 가격 내림차순(같으면 수수료) 상위 3.
+    """
+    by_id = {p["product_id"]: p for p in data["products"]}
+    wp = (data.get("site") or {}).get("weekly_picks") or {}
+    ids = list(wp.get("items") or [])
+    if len(ids) == 3 and len(set(ids)) == 3 and all(i in by_id for i in ids):
+        return [by_id[i] for i in ids], wp
+    pool = [p for p in data["products"]
+            if p.get("link_status") == "active" and p.get("collection") not in PICK_EXCLUDED_COLLECTIONS]
+    pool.sort(key=lambda p: (p.get("price") or 0, p.get("estimated_fee_krw") or 0), reverse=True)
+    return pool[:3], wp
+
+
+def pick3_html(data, cols):
+    picks, wp = pick3_items(data)
+    title = wp.get("title") or "이번 주 먼저 볼 3종"
+    reason = wp.get("reason") or "직링크가 연결된 고단가 3종 — 카드를 눌러 바로 확인"
+    rule = wp.get("rule") or "active 직링크 우선 · 가격·건당 수수료 상위 · 건강기능식품(건강 컬렉션) 제외"
+    items = []
+    for rank, p in enumerate(picks, start=1):
+        col = cols.get(p.get("collection"), {})
+        color = col.get("color", "#123B34")
+        sub = p.get("sub_category") or ""
+        label = f"{col.get('name', '')}{' · ' + sub if sub else ''}"
+        name = p.get("title_short") or p.get("title") or ""
+        price_disp = p.get("price_display") or (won(p.get("price")) or "가격 확인 필요")
+        status = p.get("link_status", "pending")
+        href = p["link"] if (status in ("active", "sold_out") and p.get("link")) else (p.get("fallback_link") or "")
+        buy_label = {"active": "쿠팡에서 보기", "sold_out": "판매처 확인"}.get(status, "쿠팡에서 찾기")
+        items.append(f'''      <li class="pick3-item" style="--c:{esc(color)}">
+        <a class="pick3-chip" href="#{esc(p['product_id'])}" data-pick="{esc(p['product_id'])}">
+          <span class="pick3-top"><span class="pick3-rank" aria-hidden="true">{rank}</span><span class="pick3-label">{esc(label)}</span></span>
+          <span class="pick3-name">{esc(name)}</span>
+          <span class="pick3-row"><span class="pick3-price">{esc(price_disp)}</span><span class="pick3-go" aria-hidden="true">카드 보기{ARROW}</span></span>
+        </a>
+        <a class="pick3-buy" href="{esc(href)}" target="_blank" rel="sponsored nofollow noopener" data-status="{esc(status)}" aria-label="{esc(p.get('title'))} — {esc(buy_label)} (새 창)">{buy_label}</a>
+      </li>''')
+    return (f'''    <div class="pick3-head">
+      <h2 id="pick3-title">{esc(title)}</h2>
+      <p class="pick3-reason">{esc(reason)}</p>
+    </div>
+    <ol class="pick3-list">
+{chr(10).join(items)}
+    </ol>
+    <p class="pick3-foot">선정 기준: {esc(rule)} · 매주 월요일 오전 갱신. 이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>''')
+
+
 def build(data):
     cols = {c["id"]: c for c in data["collections"]}
     counts = {}
@@ -308,6 +362,8 @@ def build(data):
     html_out = replace_block(html_out, "cards", cards)
     if "<!-- colfoot:start" in html_out:
         html_out = replace_block(html_out, "colfoot", colfoot_html(data, counts))
+    if "<!-- pick3:start" in html_out:
+        html_out = replace_block(html_out, "pick3", pick3_html(data, cols))
     html_out = replace_jsonld(html_out, jsonld(data, counts))
     return html_out, counts
 

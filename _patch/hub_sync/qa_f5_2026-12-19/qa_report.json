@@ -1,0 +1,255 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "title",
+      "ok": true,
+      "detail": "장바구니 — 이번 주 살림·식탁·건강·가전 32선"
+    },
+    {
+      "name": "h1 한 개",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "카드 32개 렌더",
+      "ok": true,
+      "detail": "total=32 visible=32"
+    },
+    {
+      "name": "결과 요약 문구",
+      "ok": true,
+      "detail": "총 32개 · 링크 준비중 25개"
+    },
+    {
+      "name": "상품 링크 속성(https·sponsored·새 창)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "active 7 직링크 · pending 25 예비 홈 링크",
+      "ok": true,
+      "detail": "active=7 pending=1"
+    },
+    {
+      "name": "카드 앵커 id = product_id (32개, 고유)",
+      "ok": true,
+      "detail": "32"
+    },
+    {
+      "name": "F5 띠 노출 — 제목·이유 문구",
+      "ok": true,
+      "detail": "이번 주 먼저 볼 3종  직링크가 연결된 고단가 3종 — 한파·연말에 먼저 보는 순서"
+    },
+    {
+      "name": "F5 띠가 히어로 바로 아래·첫 화면(1440×900) 안",
+      "ok": true,
+      "detail": "y=526.84375 catalogY=773.375"
+    },
+    {
+      "name": "F5 칩 3개 — href=#product_id·이름·가격 일치",
+      "ok": true,
+      "detail": "[[\"#appliance-0108\", \"appliance-0108\", \"일월 온수매트 싱글\", \"124,000원\"], [\"#table-0106\", \"table-0106\", \"투뿔 1++ 한우 1kg\", \"86,150원\"], [\"#closet-0104\", \"closet-0104\", \"네파"
+    },
+    {
+      "name": "F5 직링크 3개 = active link · sponsored·새 창",
+      "ok": true,
+      "detail": "[[\"https://link.coupang.com/a/jzmQHIPe0G\", \"sponsored nofollow noopener\", \"_blank\"], [\"https://link.coupang.com/a/jznGTINfHM\", \"sponsored nofollow noopener\", \"_"
+    },
+    {
+      "name": "F5 칩 클릭 → #table-0106 앵커 이동 · 카드가 상단 바에 가리지 않음",
+      "ok": true,
+      "detail": "hash=table-0106 cardTop=188 topbarBottom=173"
+    },
+    {
+      "name": "F5 앵커 착지 카드 :target 강조",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F5 필터 중 칩 클릭 → 필터 해제 후 카드로 이동",
+      "ok": true,
+      "detail": "hiddenBefore=True shownAfter=32"
+    },
+    {
+      "name": "상단 대가성 고지",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "하단 고정 고지",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "푸터 전문 고지",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "가격 조회 시점 표기",
+      "ok": true,
+      "detail": "36"
+    },
+    {
+      "name": "살림 필터 = 3개",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "살림 필터 URL",
+      "ok": true,
+      "detail": "http://127.0.0.1:8765/?c=living"
+    },
+    {
+      "name": "탭 구성 = 전체 + 컬렉션 11개",
+      "ok": true,
+      "detail": "12개 ['all', 'living', 'table', 'closet', 'appliance', 'health', 'vehicle', 'pet', 'kitchen', 'beauty', 'digital', 'baby']"
+    },
+    {
+      "name": "컬렉션 탭별 카드 수 = 데이터",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "10만 원 이상 필터",
+      "ok": true,
+      "detail": "5개"
+    },
+    {
+      "name": "2만 원 이하 필터",
+      "ok": true,
+      "detail": "11개"
+    },
+    {
+      "name": "검색 '가습기' = 1개",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "검색 '참치' = 1개",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "가격 낮은 순 정렬",
+      "ok": true,
+      "detail": "[6350, 8300, 9890, 11300, 13720, 15160, 16000, 16230, 17030, 17160, 18500, 23700, 23800, 27590, 27600, 30150, 38500, 39850, 44000, 46910, 51900, 56590, 70550, 86150, 86790, 89280, 89700, 122130, 124000, 218540, 351270, 497020]"
+    },
+    {
+      "name": "수익 기여 순 정렬",
+      "ok": true,
+      "detail": "[14911, 10538, 6556, 3720, 3664, 2691, 2678, 2604, 2585, 2117, 1698, 1557, 1407, 1320, 1196, 1155, 905, 828, 828, 714, 711, 555, 515, 511, 487, 480, 455, 412, 339, 297, 249, 191]"
+    },
+    {
+      "name": "빈 결과 안내",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "JSON↔DOM 링크 일치",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "고지 페이지 h1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "고지 페이지 수수료 문구",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "컬렉션 페이지 11개 — 카드 수·h1·고지·현재 탭",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "컬렉션 탭 링크 이동 (살림 → 식탁)",
+      "ok": true,
+      "detail": "http://127.0.0.1:8765/c/table/"
+    },
+    {
+      "name": "홈 푸터 컬렉션 링크 (건강)",
+      "ok": true,
+      "detail": "http://127.0.0.1:8765/c/health/"
+    },
+    {
+      "name": "?q=R585WKA 딥링크 = 1개",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "#product_id 앵커 대상 존재",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "컬렉션 페이지 모바일 가로 스크롤 0",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "모바일 1열",
+      "ok": true,
+      "detail": "columns=1"
+    },
+    {
+      "name": "모바일 가로 스크롤 0",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "모바일 카드 32개",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모바일 F5 띠 — 3종 노출·띠 시작이 첫 화면 안·가로 넘침 없음",
+      "ok": true,
+      "detail": "{\"top\": 571.03125, \"bottom\": 974, \"w\": 390}"
+    },
+    {
+      "name": "OG 이미지 생성",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OG 이미지 1200×630 · 300KB 이하",
+      "ok": true,
+      "detail": "1200×630 · 67.7KB"
+    },
+    {
+      "name": "콘솔 에러 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "페이지 예외 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "실패 요청 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "페이지 무게 300KB 이하",
+      "ok": true,
+      "detail": "267.8KB"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "weight": {
+    "index.html": 132845,
+    "styles.css": 24852,
+    "app.js": 15221,
+    "page_total": 274195,
+    "collection_avg": 16672
+  }
+}
